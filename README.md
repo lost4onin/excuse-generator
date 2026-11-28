@@ -23,11 +23,11 @@ Requires Node 22 or newer.
 
 All variables are optional; see `.env.example`. Copy it to `.env.local`.
 
-| Variable                                   | Without it                                                                           |
-| ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | template excuses, marked "Offline mode" (the LLM call is not wired yet, see ROADMAP) |
-| `TICKETMASTER_API_KEY`                     | demo events, marked "Demo data"                                                      |
-| `UPSTASH_REDIS_REST_URL`, `_TOKEN`         | rate limits kept in memory per instance (best effort, reset on cold start)           |
+| Variable                                   | Without it                                                                 |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | template excuses, marked "Offline mode"                                    |
+| `TICKETMASTER_API_KEY`                     | demo events, marked "Demo data"                                            |
+| `UPSTASH_REDIS_REST_URL`, `_TOKEN`         | rate limits kept in memory per instance (best effort, reset on cold start) |
 
 ## Privacy
 
@@ -40,8 +40,8 @@ clock and the weather, and is labelled as such.
 
 `/api/excuses` allows 6 requests a minute and 60 a day per visitor (the IP is
 stored only as a salted hash). Past that, the app falls back to template slips
-marked "Offline mode". A global budget of 800 LLM calls a day is ready for when
-the LLM call is wired.
+marked "Offline mode". A global budget of 800 LLM calls a day is shared by all
+visitors; once it is spent, everyone gets templates until midnight UTC.
 
 ## Deploy
 

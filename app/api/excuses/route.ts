@@ -1,5 +1,6 @@
 import { errorBody, guardRequest, parseRequest, readCapped, toResponse } from "@/lib/api";
 import { demoEvents } from "@/lib/events";
+import { openAiCompatible } from "@/lib/llm";
 import { seeded } from "@/lib/random";
 import { clientIp, clientKey, createLimiter, DEFAULT_LIMITS, memoryStore } from "@/lib/ratelimit";
 import type { AppError } from "@/lib/result";
@@ -8,6 +9,7 @@ import { getConfig } from "@/lib/server/env";
 import { ticketmaster } from "@/lib/ticketmaster";
 import { upstashStore } from "@/lib/upstash";
 import { openMeteo } from "@/lib/weather";
+import { llmWriter } from "@/lib/writer";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +65,15 @@ export async function POST(req: Request): Promise<Response> {
     const { input, place, avoid, seed } = parsed.value;
     const ctx = await buildContext(input, place, { weather, geocoder: weather, events });
     const rng = seeded(seed ?? Math.floor(Math.random() * 2 ** 31));
-    const set = await generate(ctx, avoid, { writer: null, rng });
+    // The key stays here, on the server; the browser only ever sees excuses.
+    const writer = config.llm
+      ? llmWriter({
+          provider: openAiCompatible(fetch, config.llm),
+          rng,
+          takeBudget: () => limiter.takeBudget(),
+        })
+      : null;
+    const set = await generate(ctx, avoid, { writer, rng });
     return Response.json(toResponse(set, ctx), { headers: { "cache-control": "no-store" } });
   } catch {
     // Deliberately not logging the request: it holds the reason and place.

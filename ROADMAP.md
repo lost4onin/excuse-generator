@@ -25,12 +25,11 @@
 ## To do
 
 - [x] S16 LLM provider adapter (OpenAI-compatible, 8 s deadline, one retry)
-- [ ] S17 API route: add the LLM call (route exists, templates only)
+- [x] S17 API route: LLM call behind the daily budget, templates on any failure
 - [ ] S19 live smoke script and prompt tuning (needs key)
 - [ ] SZ security review
 - [ ] S22 reviewer pass fixes
 
 ## Next up
 
-S17: wire the LLM writer into the API route behind the daily budget, then S19,
-SZ and S22.
+S19 live smoke script (`npm run smoke:llm`) and prompt tuning, then SZ and S22.
