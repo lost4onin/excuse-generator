@@ -14,8 +14,11 @@ export interface LlmSettings {
   apiKey: string;
 }
 
-/** Warm enough for a good lie, cool enough to stay on topic; 3 excuses fit easily. */
-export const SAMPLING = { temperature: 0.9, max_tokens: 400 } as const;
+/**
+ * Warm enough for a good lie, cool enough to stay on topic. The token cap leaves
+ * room for reasoning models, whose thinking counts against it before the JSON.
+ */
+export const SAMPLING = { temperature: 0.9, max_tokens: 1500 } as const;
 
 const replySchema = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string().max(8000) }) })).min(1),
