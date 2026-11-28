@@ -24,7 +24,7 @@
 
 ## To do
 
-- [ ] S16 LLM provider adapter (needs key)
+- [x] S16 LLM provider adapter (OpenAI-compatible, 8 s deadline, one retry)
 - [ ] S17 API route: add the LLM call (route exists, templates only)
 - [ ] S19 live smoke script and prompt tuning (needs key)
 - [ ] SZ security review
@@ -32,5 +32,5 @@
 
 ## Next up
 
-S16 LLM adapter, waiting for an API key in `.env.local`. Everything that does
-not need the key is built; then S17, S19, SZ and S22.
+S17: wire the LLM writer into the API route behind the daily budget, then S19,
+SZ and S22.
