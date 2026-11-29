@@ -37,7 +37,7 @@ describe("buildPrompt", () => {
       Situation: running 20 minutes late
       Audience: boss
       City: Tunis
-      Weather: rain, 12°C, 80% chance of precipitation
+      Weather: rain, cold, wet roads
       Traffic (estimated, not live): heavy, evening rush hour
       Nearby event: Derby Night at the main stadium, starts 19:00
 
