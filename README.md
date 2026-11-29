@@ -56,8 +56,8 @@ spent, everyone gets templates until midnight UTC. Each request answers within
    the suggested one) and `TICKETMASTER_API_KEY` in Project Settings,
    Environment Variables, then redeploy.
 
-`npm run smoke:llm` asks the real model for slips (reads `.env.local`, about a
-few minutes, uses about 40 calls of the free quota) and prints a table of the 20
+`npm run smoke:llm` asks the real model for slips (reads `.env.local`, takes
+three minutes and up to 40 calls of the free quota) and prints a table of the 20
 fixtures in `tests/fixtures/smoke-contexts.ts`.
 The deployed model is `openai/gpt-oss-120b` on Groq with `LLM_REASONING_EFFORT=low`
 and prompt v3 (written to sound like a text message): 19 of the 20 smoke fixtures
