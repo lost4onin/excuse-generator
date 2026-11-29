@@ -150,20 +150,25 @@ export function guardRequest(headers: Headers, url: string): AppError | null {
 }
 
 /** Reads at most MAX_BODY_BYTES, whatever Content-Length claimed. */
-export async function readCapped(body: ReadableStream<Uint8Array> | null): Promise<string | null> {
-  if (!body) return "";
+export async function readCapped(body: ReadableStream<Uint8Array> | null): Promise<Result<string>> {
+  if (!body) return ok("");
   const reader = body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_BODY_BYTES) {
-      await reader.cancel();
-      return null;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return err("validation", "Too large.");
+      }
+      chunks.push(value);
     }
-    chunks.push(value);
+  } catch {
+    // The client hung up or sent a broken stream mid-body.
+    return err("validation", "Malformed request");
   }
   const all = new Uint8Array(size);
   let offset = 0;
@@ -171,5 +176,5 @@ export async function readCapped(body: ReadableStream<Uint8Array> | null): Promi
     all.set(c, offset);
     offset += c.byteLength;
   }
-  return new TextDecoder().decode(all);
+  return ok(new TextDecoder().decode(all));
 }

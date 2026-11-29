@@ -118,11 +118,26 @@ describe("readCapped", () => {
   const stream = (text: string) => new Response(text).body;
 
   it("reads small bodies", async () => {
-    expect(await readCapped(stream('{"a":1}'))).toBe('{"a":1}');
+    expect(await readCapped(stream('{"a":1}'))).toEqual({ ok: true, value: '{"a":1}' });
   });
 
   it("counts bytes, not characters", async () => {
-    expect(await readCapped(stream("é".repeat(2100)))).toBeNull();
-    expect(await readCapped(stream("e".repeat(2100)))).not.toBeNull();
+    expect(await readCapped(stream("é".repeat(2100)))).toMatchObject({
+      ok: false,
+      error: { kind: "validation", message: "Too large." },
+    });
+    expect((await readCapped(stream("e".repeat(2100)))).ok).toBe(true);
+  });
+
+  it("turns a stream that breaks mid-body into a validation error, not a crash", async () => {
+    const broken = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.error(new Error("client went away"));
+      },
+    });
+    expect(await readCapped(broken)).toMatchObject({
+      ok: false,
+      error: { kind: "validation", message: "Malformed request" },
+    });
   });
 });

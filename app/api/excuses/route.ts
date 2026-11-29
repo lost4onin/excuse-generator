@@ -56,11 +56,11 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const raw = await readCapped(req.body);
-  if (raw === null) return fail({ kind: "validation", message: "Too large." });
+  if (!raw.ok) return fail(raw.error);
 
   let body: unknown;
   try {
-    body = JSON.parse(raw);
+    body = JSON.parse(raw.value);
   } catch {
     return fail({ kind: "validation", message: "Malformed request" });
   }
