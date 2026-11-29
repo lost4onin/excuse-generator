@@ -26,10 +26,11 @@
 
 - [x] S16 LLM provider adapter (OpenAI-compatible, 8 s deadline, one retry)
 - [x] S17 API route: LLM call behind the daily budget, templates on any failure
-- [ ] S19 live smoke script and prompt tuning (needs key)
+- [x] S19 live smoke script (`npm run smoke:llm`) and prompt tuning
 - [ ] SZ security review
 - [ ] S22 reviewer pass fixes
 
 ## Next up
 
-S19 live smoke script (`npm run smoke:llm`) and prompt tuning, then SZ and S22.
+SZ security review with one fresh reviewer, then S22 fixes. Set `LLM_REASONING_EFFORT=low`
+in Vercel so production matches the smoke run.

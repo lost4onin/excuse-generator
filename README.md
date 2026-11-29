@@ -55,6 +55,8 @@ visitors; once it is spent, everyone gets templates until midnight UTC.
 
 `npm run smoke:llm` asks the real model for slips (reads `.env.local`, about a
 minute, uses a few calls of the free quota) and reports how many pass the checker.
+The deployed model is `openai/gpt-oss-120b` on Groq with `LLM_REASONING_EFFORT=low`
+(15 of 15 smoke slips passed the checker when it was chosen).
 
 The footer credits Open-Meteo (CC BY 4.0, non-commercial), which this hobby
 deployment respects: no ads, no payments.
