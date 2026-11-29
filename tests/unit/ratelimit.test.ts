@@ -14,12 +14,24 @@ function clockAt(start: number) {
   return { now: () => t, advance: (ms: number) => (t += ms) };
 }
 
+const local = (now: () => number) => ({ clients: memoryStore(now), budget: memoryStore(now) });
+
 const broken: CounterStore = { incr: () => Promise.reject(new Error("down")) };
 
 describe("createLimiter", () => {
+  it("keeps the daily budget when a flood of clients fills their store", async () => {
+    const clock = clockAt(0);
+    const stores = { clients: memoryStore(clock.now, 3), budget: memoryStore(clock.now, 3) };
+    const limiter = createLimiter(stores, clock.now, limits);
+    expect(await limiter.takeBudget()).toBe(true);
+    expect(await limiter.takeBudget()).toBe(true);
+    for (let i = 0; i < 10; i++) await limiter.check(`client-${String(i)}`);
+    expect(await limiter.takeBudget()).toBe(false);
+  });
+
   it("allows up to the per-minute limit, then asks to wait for the next minute", async () => {
     const clock = clockAt(Date.UTC(2026, 10, 27, 9, 0, 30));
-    const limiter = createLimiter(memoryStore(clock.now), clock.now, limits);
+    const limiter = createLimiter(local(clock.now), clock.now, limits);
     expect(await limiter.check("a")).toEqual({ allowed: true });
     expect(await limiter.check("a")).toEqual({ allowed: true });
     expect(await limiter.check("a")).toEqual({ allowed: false, retryAfterSeconds: 30 });
@@ -28,7 +40,7 @@ describe("createLimiter", () => {
 
   it("enforces the daily cap across minutes", async () => {
     const clock = clockAt(Date.UTC(2026, 10, 27, 23, 0, 0));
-    const limiter = createLimiter(memoryStore(clock.now), clock.now, limits);
+    const limiter = createLimiter(local(clock.now), clock.now, limits);
     for (let i = 0; i < 3; i++) {
       expect((await limiter.check("a")).allowed).toBe(true);
       clock.advance(60_000);
@@ -40,7 +52,7 @@ describe("createLimiter", () => {
 
   it("spends the global budget and resets it the next UTC day", async () => {
     const clock = clockAt(Date.UTC(2026, 10, 27, 12));
-    const limiter = createLimiter(memoryStore(clock.now), clock.now, limits);
+    const limiter = createLimiter(local(clock.now), clock.now, limits);
     expect(await limiter.takeBudget()).toBe(true);
     expect(await limiter.takeBudget()).toBe(true);
     expect(await limiter.takeBudget()).toBe(false);
@@ -49,7 +61,7 @@ describe("createLimiter", () => {
   });
 
   it("lets requests through but closes the budget when the store is down", async () => {
-    const limiter = createLimiter(broken, () => 0, limits);
+    const limiter = createLimiter({ clients: broken, budget: broken }, () => 0, limits);
     expect(await limiter.check("a")).toEqual({ allowed: true });
     expect(await limiter.takeBudget()).toBe(false);
   });

@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 const now = () => Date.now();
 const weather = openMeteo(fetch, { now });
 // Fallback counters when no shared store is configured: per instance, best effort.
-const localCounters = memoryStore(now);
+const localCounters = { clients: memoryStore(now), budget: memoryStore(now) };
 const localSalt = crypto.randomUUID();
 
 function fail(e: AppError, headers: Record<string, string> = {}): Response {
@@ -35,8 +35,9 @@ export async function POST(req: Request): Promise<Response> {
   } catch {
     return fail({ kind: "internal", message: "internal" });
   }
-  const store = config.upstash ? upstashStore(fetch, config.upstash) : localCounters;
-  const limiter = createLimiter(store, now, DEFAULT_LIMITS);
+  const shared = config.upstash ? upstashStore(fetch, config.upstash) : null;
+  const stores = shared ? { clients: shared, budget: shared } : localCounters;
+  const limiter = createLimiter(stores, now, DEFAULT_LIMITS);
   const client = await clientKey(clientIp(req.headers), config.upstash?.token ?? localSalt);
   const verdict = await limiter.check(client);
   if (!verdict.allowed) {

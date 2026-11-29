@@ -30,7 +30,17 @@ export interface Limiter {
   takeBudget(): Promise<boolean>;
 }
 
-export function createLimiter(store: CounterStore, now: () => number, limits: Limits): Limiter {
+export interface LimiterStores {
+  clients: CounterStore;
+  /** Kept apart so a flood of client keys can never evict the day's budget. */
+  budget: CounterStore;
+}
+
+export function createLimiter(
+  { clients, budget }: LimiterStores,
+  now: () => number,
+  limits: Limits,
+): Limiter {
   return {
     async check(client) {
       const t = now();
@@ -38,8 +48,8 @@ export function createLimiter(store: CounterStore, now: () => number, limits: Li
       const day = Math.floor(t / DAY);
       try {
         const [m, d] = await Promise.all([
-          store.incr(`rl:m:${client}:${String(minute)}`, MINUTE),
-          store.incr(`rl:d:${client}:${String(day)}`, DAY),
+          clients.incr(`rl:m:${client}:${String(minute)}`, MINUTE),
+          clients.incr(`rl:d:${client}:${String(day)}`, DAY),
         ]);
         if (d > limits.perDay) {
           return { allowed: false, retryAfterSeconds: Math.ceil(((day + 1) * DAY - t) / 1000) };
@@ -59,7 +69,7 @@ export function createLimiter(store: CounterStore, now: () => number, limits: Li
     async takeBudget() {
       const day = Math.floor(now() / DAY);
       try {
-        return (await store.incr(`budget:llm:${String(day)}`, DAY)) <= limits.dailyBudget;
+        return (await budget.incr(`budget:llm:${String(day)}`, DAY)) <= limits.dailyBudget;
       } catch {
         return false;
       }
