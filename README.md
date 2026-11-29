@@ -52,6 +52,9 @@ visitors; once it is spent, everyone gets templates until midnight UTC.
    the suggested one) and `TICKETMASTER_API_KEY` in Project Settings,
    Environment Variables, then redeploy.
 
+`npm run smoke:llm` asks the real model for slips (reads `.env.local`, about a
+minute, uses a few calls of the free quota) and reports how many pass the checker.
+
 The footer credits Open-Meteo (CC BY 4.0, non-commercial), which this hobby
 deployment respects: no ads, no payments.
 
