@@ -21,6 +21,9 @@ const FORBIDDEN: readonly RegExp[] = [
   /\b(police|arrest\w*|court|jail|prison|lawyer|crime|criminal|stolen|robbed|ticketed)\b/i,
 ];
 
+/** Read-back sensor data: nobody texts "the 8°C air" or "a 90% chance". */
+const QUOTED_READINGS = /\d+(?:[.,]\d+)?\s*(?:°|º|degrees?\b|%|per ?cent\b)/i;
+
 const RAIN_WORDS = /\b(rain\w*|storm\w*|downpour|drizzl\w*|umbrella|soaked|flood\w*|wet)\b/i;
 const TRAFFIC_WORDS = /\b(traffic|gridlock\w*|jam(med)?|rush hour|congest\w*|queue of cars)\b/i;
 
@@ -38,7 +41,8 @@ function unwrap(raw: string): string {
   return fenced?.[1] ?? raw.trim();
 }
 
-export type CheckFailure = "invalid_json" | "schema" | "forbidden" | "contradiction" | "tier_rule";
+export type CheckFailure =
+  "invalid_json" | "schema" | "forbidden" | "contradiction" | "tier_rule" | "style";
 
 /**
  * Validates the model's reply and re-checks the content rules in code.
@@ -77,6 +81,7 @@ export function checkOutput(
     const text = byTier.get(tier) ?? "";
     if (FORBIDDEN.some((re) => re.test(text)))
       return fail("forbidden", `${tier} broke a content rule`);
+    if (QUOTED_READINGS.test(text)) return fail("style", `${tier} quoted a weather reading`);
     if (ctx.weather && !ctx.weather.isRaining && RAIN_WORDS.test(text)) {
       return fail("contradiction", `${tier} invented bad weather`);
     }

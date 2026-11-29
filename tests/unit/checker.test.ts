@@ -101,6 +101,16 @@ describe("checkOutput", () => {
       "tier_rule",
     ],
     [
+      "a quoted temperature",
+      reply("Late, sorry.", "The rain flooded the underpass.", "Walked in the crisp 14°C air."),
+      "style",
+    ],
+    [
+      "a quoted percentage",
+      reply("Late, sorry.", "With a 90% chance of rain the underpass flooded.", "Bold thing."),
+      "style",
+    ],
+    [
       "creative with two details",
       reply("Late, sorry.", "The rain made the rush hour traffic even worse.", "Bold thing."),
       "tier_rule",
