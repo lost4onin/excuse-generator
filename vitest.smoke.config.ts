@@ -8,5 +8,7 @@ export default defineConfig({
     include: ["tests/smoke/**/*.smoke.ts"],
     environment: "node",
     testTimeout: 600_000,
+    // The tally is the point of the run, so print it even when it passes.
+    silent: false,
   },
 });
