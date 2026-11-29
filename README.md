@@ -2,8 +2,9 @@
 
 A phone-first web app: say what you are late or absent for, when, and who you
 are telling. It hands back three excuse slips (Safe, Creative, Bold) built from
-real context: live weather, an estimated traffic level, your city and nearby
-events.
+context: live weather, an estimated traffic level, your city, and nearby events
+(live with a Ticketmaster key, otherwise demo events marked "Demo data" and never
+used in the excuse text).
 
 Hobby project on Vercel Hobby: no ads, no payments, no accounts.
 
@@ -41,8 +42,10 @@ clock and the weather, and is labelled as such.
 
 `/api/excuses` allows 6 requests a minute and 60 a day per visitor (the IP is
 stored only as a salted hash). Past that, the app falls back to template slips
-marked "Offline mode". A global budget of 800 LLM calls a day is shared by all
-visitors; once it is spent, everyone gets templates until midnight UTC.
+marked "Offline mode". A budget of 800 LLM calls a day is shared by all
+visitors (across instances with Upstash, per instance without it); once it is
+spent, everyone gets templates until midnight UTC. Each request answers within
+13 s: the model gets at most 8 s of that, and templates step in if it runs late.
 
 ## Deploy
 

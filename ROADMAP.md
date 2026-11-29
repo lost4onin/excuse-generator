@@ -18,19 +18,15 @@
 - [x] S13 local history and repeat warning
 - [x] S14 LLM prompt builder
 - [x] S15 output schema and content-rule checker
-- [x] S18 rate limit and daily budget (Upstash or in-memory; budget is checked once S17 calls the LLM)
+- [x] S18 rate limit and daily budget (Upstash or in-memory)
 - [x] S20 phone polish, states, motion, focus
 - [x] S21 docs, Playwright phone smoke, deploy notes
-
-## To do
-
-- [x] S16 LLM provider adapter (OpenAI-compatible, 8 s deadline, one retry)
+- [x] S16 LLM provider adapter (OpenAI-compatible, one shared deadline, one retry)
 - [x] S17 API route: LLM call behind the daily budget, templates on any failure
 - [x] S19 live smoke script (`npm run smoke:llm`) and prompt tuning
-- [ ] SZ security review
-- [ ] S22 reviewer pass fixes
+- [x] SZ security review (one fresh reviewer, 3 must-fix and 10 nits)
+- [x] S22 reviewer pass fixes
 
 ## Next up
 
-SZ security review with one fresh reviewer, then S22 fixes. Set `LLM_REASONING_EFFORT=low`
-in Vercel so production matches the smoke run.
+Nothing: the project is done. One-off: set `LLM_REASONING_EFFORT=low` in Vercel.
