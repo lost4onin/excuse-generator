@@ -110,10 +110,33 @@ export async function clientKey(ip: string, salt: string): Promise<string> {
   return Array.from(digest.slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** The client address as the platform proxy reports it. */
+/**
+ * One household, one key: an IPv6 client is its /64 (a single line usually
+ * gets a whole /64 and can rotate within it), IPv4 stays as it is.
+ */
+function addressKey(ip: string): string {
+  const bare = ip.replace(/%.*$/, "").toLowerCase();
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(bare);
+  if (mapped?.[1]) return mapped[1];
+  if (!bare.includes(":")) return bare;
+  const [head = "", tail = ""] = bare.split("::", 2);
+  const front = head ? head.split(":") : [];
+  const back = tail ? tail.split(":") : [];
+  const groups = bare.includes("::")
+    ? [...front, ...Array<string>(Math.max(0, 8 - front.length - back.length)).fill("0"), ...back]
+    : front;
+  return `${groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ""))
+    .join(":")}::/64`;
+}
+
+/**
+ * The client address as the platform proxy reports it. These headers are only
+ * trustworthy behind Vercel's proxy, which sets them (see SECURITY.md).
+ */
 export function clientIp(headers: Headers): string {
   const real = headers.get("x-real-ip")?.trim();
-  if (real) return real.slice(0, 64);
-  const first = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return first ? first.slice(0, 64) : "unknown";
+  const first = real || headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return first ? addressKey(first.slice(0, 64)) : "unknown";
 }

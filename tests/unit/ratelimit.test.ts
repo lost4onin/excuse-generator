@@ -91,6 +91,15 @@ describe("client identity", () => {
     expect(clientIp(new Headers())).toBe("unknown");
   });
 
+  it("groups an IPv6 client by its /64 and unwraps mapped IPv4", () => {
+    const ip = (v: string) => clientIp(new Headers({ "x-real-ip": v }));
+    expect(ip("2001:db8:0a:1::5")).toBe("2001:db8:a:1::/64");
+    expect(ip("2001:DB8:a:1:ffff:2:3:4")).toBe("2001:db8:a:1::/64");
+    expect(ip("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(ip("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
+    expect(ip("::ffff:192.0.2.7")).toBe("192.0.2.7");
+  });
+
   it("hashes the address with a salt and never returns it raw", async () => {
     const a = await clientKey("203.0.113.9", "s1");
     expect(a).toMatch(/^[0-9a-f]{24}$/);
