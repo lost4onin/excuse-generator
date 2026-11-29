@@ -65,11 +65,19 @@ describe("llmWriter", () => {
     expect(seeds).toHaveLength(2);
   });
 
-  it("does not retry a rule violation", async () => {
+  it("asks once more after a rule violation and keeps only the clean reply", async () => {
     const sick = valid.replace("Running ten minutes behind", "I have the flu");
     const { provider, seeds } = scripted(ok(sick), ok(valid));
+    const r = await write(provider);
+    expect(r.ok && r.value[0].text).toBe("Running ten minutes behind, starting now.");
+    expect(seeds).toHaveLength(2);
+  });
+
+  it("gives up after two rule violations", async () => {
+    const sick = valid.replace("Running ten minutes behind", "I have the flu");
+    const { provider, seeds } = scripted(ok(sick), ok(sick), ok(valid));
     expect(await write(provider)).toMatchObject({ ok: false, failure: "forbidden" });
-    expect(seeds).toHaveLength(1);
+    expect(seeds).toHaveLength(2);
   });
 
   it("passes provider failures straight through", async () => {

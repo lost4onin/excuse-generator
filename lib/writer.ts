@@ -15,8 +15,9 @@ export interface LlmWriterDeps {
 
 /**
  * The LLM as an excuse writer. Spends budget only when actually asked to
- * write, asks again once (new seed) when the reply is not the agreed JSON, and
- * treats any rule violation as a failure so the caller falls back to templates.
+ * write. When the checker rejects a reply (bad JSON or a broken rule) it asks
+ * once more with a new seed; a second rejection is a failure, so the caller
+ * falls back to templates. Nothing unchecked ever leaves here.
  */
 export function llmWriter({ provider, rng, takeBudget }: LlmWriterDeps): ExcuseWriter {
   return {
@@ -28,7 +29,7 @@ export function llmWriter({ provider, rng, takeBudget }: LlmWriterDeps): ExcuseW
         const reply = await provider.complete(messages, Math.floor(rng() * 2 ** 31));
         if (!reply.ok) return reply;
         const checked = checkOutput(reply.value, ctx);
-        if (checked.failure !== "invalid_json" && checked.failure !== "schema") return checked;
+        if (checked.ok) return checked;
         last = checked;
       }
       return last;
