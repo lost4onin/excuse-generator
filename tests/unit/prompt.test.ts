@@ -62,9 +62,36 @@ describe("buildPrompt", () => {
       Time: Sunday 20:00 local
       Situation: will not attend at all
       Audience: date
+      No events are known: do not invent concerts, matches, parades or festivals.
 
       REASON <reason>dinner</reason>"
     `);
+  });
+
+  it("spells out what the context rules out", () => {
+    const calm: ExcuseContext = {
+      ...full,
+      weather: {
+        quality: "live",
+        temperatureC: 15,
+        precipitationProbability: 0,
+        code: 0,
+        description: "clear sky",
+        isRaining: false,
+      },
+      traffic: { quality: "estimated", level: "light", rushHour: false, reason: "quiet roads" },
+      events: { quality: "live", events: [] },
+    };
+    const text = buildPrompt(calm, [])[1]?.content ?? "";
+    expect(text).toContain("It is dry: do not mention rain");
+    expect(text).toContain("Roads are clear: do not blame traffic.");
+    expect(text).toContain("No events are known");
+    const stormy = buildPrompt(full, [])[1]?.content ?? "";
+    expect(stormy).not.toMatch(/It is dry|Roads are clear|No events are known/);
+  });
+
+  it("tells the model who is reading", () => {
+    expect(buildPrompt(full, [])[0]?.content).toMatch(/address them as "you"/);
   });
 
   it("leaves demo events out of the prompt", () => {
