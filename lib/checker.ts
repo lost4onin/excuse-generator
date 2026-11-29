@@ -4,7 +4,7 @@ import { TIERS } from "@/lib/domain";
 import { err, ok, type Result } from "@/lib/result";
 import { flagsFor, relevantFacts } from "@/lib/templates";
 
-export const SAFE_MAX_WORDS = 22;
+const SAFE_MAX_WORDS = 22;
 
 const outputSchema = z.object({
   excuses: z

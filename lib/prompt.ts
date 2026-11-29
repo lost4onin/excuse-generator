@@ -2,8 +2,6 @@ import type { ExcuseContext } from "@/lib/domain";
 import { overlapping } from "@/lib/events";
 import { REASON_MAX } from "@/lib/form";
 
-export const PROMPT_VERSION = "v2";
-
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 export interface ChatMessage {

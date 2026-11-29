@@ -9,7 +9,7 @@ import { templateExcuses } from "@/lib/templates";
 import { estimateTraffic } from "@/lib/traffic";
 import type { Geocoder, WeatherClient } from "@/lib/weather";
 
-/** Port: something that writes three excuses (the LLM adapter, later). */
+/** Port: something that writes three excuses (the LLM writer in lib/writer.ts). */
 export interface ExcuseWriter {
   write(ctx: ExcuseContext, avoid: readonly string[]): Promise<Result<[Excuse, Excuse, Excuse]>>;
 }

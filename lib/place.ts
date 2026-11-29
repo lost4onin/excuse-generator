@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const CITY_MAX = 80;
+const CITY_MAX = 80;
 
 /** Two decimals is about a kilometre: enough for weather, too coarse for a doorstep. */
 export function roundCoord(value: number): number {

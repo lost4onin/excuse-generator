@@ -6,7 +6,7 @@ import type { AppError, ErrorKind, Result } from "@/lib/result";
 import { err, ok } from "@/lib/result";
 import type { PlaceInput } from "@/lib/service";
 
-export const MAX_BODY_BYTES = 4096;
+const MAX_BODY_BYTES = 4096;
 
 // The browser gives up at 15 s, so the server must have answered by then.
 const REQUEST_BUDGET_MS = 13_000;

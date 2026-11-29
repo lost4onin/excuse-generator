@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { REASONING_EFFORTS, type LlmSettings } from "@/lib/llm";
 
-/** Typed runtime settings. Parsed once at the composition root, never read ad hoc. */
+/** Typed runtime settings. Parsed by the composition roots on each request, never read ad hoc. */
 export interface Config {
   llm: LlmSettings | null;
   ticketmasterApiKey: string | null;

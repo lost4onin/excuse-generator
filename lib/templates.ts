@@ -209,7 +209,7 @@ export function flagsFor(tag: ContextTag): DataQuality[] {
   return [];
 }
 
-export function eligible(tier: Tier, ctx: ExcuseContext, tags: Set<ContextTag>): Template[] {
+function eligible(tier: Tier, ctx: ExcuseContext, tags: Set<ContextTag>): Template[] {
   const isLate = ctx.mode === "late";
   return TEMPLATES.filter(
     (t) =>

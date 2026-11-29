@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { AUDIENCES, TIERS, type Audience, type ContextTag, type Excuse } from "@/lib/domain";
 
-export const HISTORY_LIMIT = 10;
-export const REPEAT_WINDOW_DAYS = 14;
+const HISTORY_LIMIT = 10;
+const REPEAT_WINDOW_DAYS = 14;
 export const STORAGE_KEY = "excuse-history:v1";
 
 const entrySchema = z.object({
