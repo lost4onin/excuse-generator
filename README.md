@@ -23,11 +23,12 @@ Requires Node 22 or newer.
 
 All variables are optional; see `.env.example`. Copy it to `.env.local`.
 
-| Variable                                   | Without it                                                                 |
-| ------------------------------------------ | -------------------------------------------------------------------------- |
-| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | template excuses, marked "Offline mode"                                    |
-| `TICKETMASTER_API_KEY`                     | demo events, marked "Demo data"                                            |
-| `UPSTASH_REDIS_REST_URL`, `_TOKEN`         | rate limits kept in memory per instance (best effort, reset on cold start) |
+| Variable                                   | Without it                                                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | template excuses, marked "Offline mode"                                                |
+| `LLM_REASONING_EFFORT`                     | the model's default effort (`low` keeps gpt-oss on Groq fast and inside the token cap) |
+| `TICKETMASTER_API_KEY`                     | demo events, marked "Demo data"                                                        |
+| `UPSTASH_REDIS_REST_URL`, `_TOKEN`         | rate limits kept in memory per instance (best effort, reset on cold start)             |
 
 ## Privacy
 

@@ -8,10 +8,15 @@ export interface LlmProvider {
   complete(messages: readonly ChatMessage[], seed: number): Promise<Result<string>>;
 }
 
+/** How long reasoning models may think; omitted for models that do not take it. */
+export const REASONING_EFFORTS = ["low", "medium", "high"] as const;
+export type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
+
 export interface LlmSettings {
   baseUrl: string;
   model: string;
   apiKey: string;
+  reasoningEffort?: ReasoningEffort;
 }
 
 /**
@@ -31,7 +36,7 @@ const replySchema = z.object({
  */
 export function openAiCompatible(
   fetcher: Fetcher,
-  { baseUrl, model, apiKey }: LlmSettings,
+  { baseUrl, model, apiKey, reasoningEffort }: LlmSettings,
   timeoutMs = 8000,
 ): LlmProvider {
   const endpoint = `${baseUrl.replace(/\/+$/, "")}/chat/completions`;
@@ -49,6 +54,7 @@ export function openAiCompatible(
               messages,
               seed,
               response_format: { type: "json_object" },
+              ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
               ...SAMPLING,
             }),
             signal,

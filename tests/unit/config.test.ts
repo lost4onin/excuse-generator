@@ -27,6 +27,15 @@ describe("parseConfig", () => {
     });
   });
 
+  it("passes an optional reasoning effort and rejects unknown ones", () => {
+    const llm = { LLM_BASE_URL: "https://llm.example.com/v1", LLM_MODEL: "m", LLM_API_KEY: "k" };
+    expect(parseConfig({ ...llm, LLM_REASONING_EFFORT: "low" }).llm?.reasoningEffort).toBe("low");
+    expect(parseConfig(llm).llm).not.toHaveProperty("reasoningEffort");
+    expect(() => parseConfig({ ...llm, LLM_REASONING_EFFORT: "max" })).toThrow(
+      /LLM_REASONING_EFFORT/,
+    );
+  });
+
   it("refuses a half-configured LLM", () => {
     expect(() => parseConfig({ LLM_API_KEY: "k" })).toThrow(ConfigError);
   });

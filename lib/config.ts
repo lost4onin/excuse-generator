@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { REASONING_EFFORTS, type LlmSettings } from "@/lib/llm";
 
 /** Typed runtime settings. Parsed once at the composition root, never read ad hoc. */
 export interface Config {
-  llm: { baseUrl: string; model: string; apiKey: string } | null;
+  llm: LlmSettings | null;
   ticketmasterApiKey: string | null;
   /** Shared rate-limit counters (Upstash REST); null means in-memory, per instance. */
   upstash: { url: string; token: string } | null;
@@ -21,6 +22,7 @@ const envSchema = z.object({
   LLM_BASE_URL: optionalText.pipe(z.url({ protocol: /^https$/ }).optional()),
   LLM_MODEL: optionalText.pipe(z.string().max(200).optional()),
   LLM_API_KEY: optionalText.pipe(z.string().max(500).optional()),
+  LLM_REASONING_EFFORT: optionalText.pipe(z.enum(REASONING_EFFORTS).optional()),
   TICKETMASTER_API_KEY: optionalText.pipe(z.string().max(200).optional()),
   // Vercel's Upstash integration names them KV_REST_API_*; either spelling works.
   UPSTASH_REDIS_REST_URL: optionalText.pipe(upstashUrl.optional()),
@@ -44,7 +46,8 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     const names = [...new Set(parsed.error.issues.map((i) => String(i.path[0])))];
     throw new ConfigError(`Invalid environment variables: ${names.join(", ")}`);
   }
-  const { LLM_BASE_URL, LLM_MODEL, LLM_API_KEY, TICKETMASTER_API_KEY } = parsed.data;
+  const { LLM_BASE_URL, LLM_MODEL, LLM_API_KEY, LLM_REASONING_EFFORT, TICKETMASTER_API_KEY } =
+    parsed.data;
   const upstashUrlValue = parsed.data.UPSTASH_REDIS_REST_URL ?? parsed.data.KV_REST_API_URL;
   const upstashAuth = parsed.data.UPSTASH_REDIS_REST_TOKEN ?? parsed.data.KV_REST_API_TOKEN;
   if ((upstashUrlValue === undefined) !== (upstashAuth === undefined)) {
@@ -58,7 +61,12 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
   return {
     llm:
       LLM_BASE_URL && LLM_MODEL && LLM_API_KEY
-        ? { baseUrl: LLM_BASE_URL, model: LLM_MODEL, apiKey: LLM_API_KEY }
+        ? {
+            baseUrl: LLM_BASE_URL,
+            model: LLM_MODEL,
+            apiKey: LLM_API_KEY,
+            ...(LLM_REASONING_EFFORT ? { reasoningEffort: LLM_REASONING_EFFORT } : {}),
+          }
         : null,
     ticketmasterApiKey: TICKETMASTER_API_KEY ?? null,
     upstash: upstashUrlValue && upstashAuth ? { url: upstashUrlValue, token: upstashAuth } : null,

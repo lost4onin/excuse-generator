@@ -43,6 +43,12 @@ describe("openAiCompatible", () => {
     });
   });
 
+  it("sends the reasoning effort only when one is set", async () => {
+    const { fetcher, calls } = scripted(reply("{}"));
+    await openAiCompatible(fetcher, { ...settings, reasoningEffort: "low" }).complete(messages, 1);
+    expect(JSON.parse(calls[0]?.init?.body as string)).toMatchObject({ reasoning_effort: "low" });
+  });
+
   it("retries once on a 5xx or network error, then gives up", async () => {
     const flaky = scripted(() => new Response("busy", { status: 503 }), reply("ok"));
     expect(await openAiCompatible(flaky.fetcher, settings).complete(messages, 1)).toEqual({
