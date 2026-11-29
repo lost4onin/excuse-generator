@@ -31,8 +31,9 @@ const replySchema = z.object({
 
 /**
  * Adapter for any OpenAI-compatible chat completions endpoint (Groq by
- * default). One deadline covers both attempts; network errors and 5xx get one
- * retry, 429 does not. Errors never carry the key, the URL or the reply body.
+ * default). One deadline, set when the adapter is made, covers every call
+ * through it (retries and the writer's second ask included); network errors
+ * and 5xx get one retry, 429 does not. Errors never carry the key, the URL or the reply body.
  */
 export function openAiCompatible(
   fetcher: Fetcher,
@@ -40,9 +41,9 @@ export function openAiCompatible(
   timeoutMs = 8000,
 ): LlmProvider {
   const endpoint = `${baseUrl.replace(/\/+$/, "")}/chat/completions`;
+  const signal = AbortSignal.timeout(timeoutMs);
   return {
     async complete(messages, seed) {
-      const signal = AbortSignal.timeout(timeoutMs);
       let lastStatus = "network error";
       for (let attempt = 0; attempt < 2; attempt++) {
         try {

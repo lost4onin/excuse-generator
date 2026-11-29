@@ -8,6 +8,17 @@ import type { PlaceInput } from "@/lib/service";
 
 export const MAX_BODY_BYTES = 4096;
 
+// The browser gives up at 15 s, so the server must have answered by then.
+const REQUEST_BUDGET_MS = 13_000;
+const LLM_MAX_MS = 8000;
+const LLM_MIN_MS = 2000;
+
+/** How long the LLM may take once context gathering used `elapsedMs`; null skips it. */
+export function llmWindowMs(elapsedMs: number): number | null {
+  const left = Math.min(LLM_MAX_MS, REQUEST_BUDGET_MS - elapsedMs);
+  return left >= LLM_MIN_MS ? left : null;
+}
+
 const placeSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("coords"),

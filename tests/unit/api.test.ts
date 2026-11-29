@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { errorBody, guardRequest, parseRequest, readCapped, toResponse } from "@/lib/api";
+import {
+  errorBody,
+  guardRequest,
+  llmWindowMs,
+  parseRequest,
+  readCapped,
+  toResponse,
+} from "@/lib/api";
 import type { ExcuseContext } from "@/lib/domain";
 import { seeded } from "@/lib/random";
 import { templateExcuses } from "@/lib/templates";
@@ -11,6 +18,14 @@ const form = {
   localTime: "2026-11-25T09:00",
   audience: "boss",
 };
+
+describe("llmWindowMs", () => {
+  it("gives the model at most 8 s, less if context was slow, none if too little is left", () => {
+    expect(llmWindowMs(300)).toBe(8000);
+    expect(llmWindowMs(9000)).toBe(4000);
+    expect(llmWindowMs(11_500)).toBeNull();
+  });
+});
 
 describe("parseRequest", () => {
   it("accepts a well-formed request and coarsens coordinates", () => {

@@ -78,7 +78,7 @@ export function ticketmaster(fetcher: Fetcher, apiKey: string): EventsProvider {
       else if (city) q.set("city", city);
       else return err("validation", "Events need a place");
 
-      const r = await getJson(fetcher, `${BASE}?${q.toString()}`, { timeoutMs: 4000, retries: 1 });
+      const r = await getJson(fetcher, `${BASE}?${q.toString()}`, { timeoutMs: 2500, retries: 1 });
       if (!r.ok) return r;
       const events = parseEvents(r.value);
       if (!events) return err("upstream", "Events response had an unexpected shape");

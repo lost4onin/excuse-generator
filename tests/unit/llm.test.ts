@@ -92,6 +92,20 @@ describe("openAiCompatible", () => {
     expect(r).toMatchObject({ ok: false, error: { message: "LLM request failed (timeout)" } });
   });
 
+  it("shares one deadline across calls, so a second ask cannot restart the clock", async () => {
+    const honest: Fetcher = (_url, init) =>
+      init?.signal?.aborted
+        ? Promise.reject(init.signal.reason as Error)
+        : Promise.resolve(reply("{}")());
+    const provider = openAiCompatible(honest, settings, 20);
+    expect((await provider.complete(messages, 1)).ok).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(await provider.complete(messages, 2)).toMatchObject({
+      ok: false,
+      error: { message: "LLM request failed (timeout)" },
+    });
+  });
+
   it("never puts the key in an error", async () => {
     const { fetcher } = scripted(() => new Response("s3cret is invalid", { status: 401 }));
     const r = await openAiCompatible(fetcher, settings).complete(messages, 1);

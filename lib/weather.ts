@@ -104,7 +104,7 @@ export function openMeteo(fetcher: Fetcher, clock: Clock): WeatherClient & Geoco
   const cachedGet = async (url: string): Promise<Result<unknown>> => {
     const hit = cache.get(url);
     if (hit && clock.now() - hit.at < TTL) return ok(hit.value);
-    const r = await getJson(fetcher, url, { timeoutMs: 4000, retries: 1 });
+    const r = await getJson(fetcher, url, { timeoutMs: 2500, retries: 1 });
     if (r.ok) {
       if (cache.size >= MAX_ENTRIES) cache.clear();
       cache.set(url, { at: clock.now(), value: r.value });

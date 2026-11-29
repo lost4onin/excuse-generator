@@ -88,7 +88,6 @@ const cases: Record<string, ExcuseContext> = {
 it("writes three checked slips with the real model", async () => {
   const config = parseConfig(process.env);
   if (!config.llm) throw new Error("Set LLM_BASE_URL, LLM_MODEL and LLM_API_KEY in .env.local");
-  const provider = openAiCompatible(fetch, config.llm, 20_000);
   const rounds = Number(process.env.SMOKE_ROUNDS ?? "2");
   const tally = new Map<string, number>();
   let passed = 0;
@@ -96,16 +95,19 @@ it("writes three checked slips with the real model", async () => {
 
   for (const [name, ctx] of Object.entries(cases)) {
     for (let round = 0; round < rounds; round++) {
-      const writer = llmWriter({
-        provider,
-        rng: seeded(round * 7919 + name.length),
-        takeBudget: () => Promise.resolve(true),
-      });
+      // A fresh adapter per ask: each one carries its own deadline, as in the route.
+      const llm = config.llm;
+      const write = () =>
+        llmWriter({
+          provider: openAiCompatible(fetch, llm, 20_000),
+          rng: seeded(round * 7919 + name.length),
+          takeBudget: () => Promise.resolve(true),
+        }).write(ctx, []);
       await pause(PAUSE_MS);
-      let result = await writer.write(ctx, []);
+      let result = await write();
       if (!result.ok && result.error.kind === "rate_limited") {
         await pause(PAUSE_MS * 6);
-        result = await writer.write(ctx, []);
+        result = await write();
       }
       total++;
       if (result.ok) {
