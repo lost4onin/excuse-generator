@@ -57,9 +57,11 @@ spent, everyone gets templates until midnight UTC. Each request answers within
    Environment Variables, then redeploy.
 
 `npm run smoke:llm` asks the real model for slips (reads `.env.local`, about a
-minute, uses a few calls of the free quota) and reports how many pass the checker.
+few minutes, uses about 40 calls of the free quota) and prints a table of the 20
+fixtures in `tests/fixtures/smoke-contexts.ts`.
 The deployed model is `openai/gpt-oss-120b` on Groq with `LLM_REASONING_EFFORT=low`
-(15 of 15 smoke slips passed the checker when it was chosen).
+and prompt v3 (written to sound like a text message): 19 of the 20 smoke fixtures
+passed the checker on 2026-11-29.
 
 The footer credits Open-Meteo (CC BY 4.0, non-commercial), which this hobby
 deployment respects: no ads, no payments.
